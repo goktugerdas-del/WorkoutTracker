@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qSCpY7X5T5K+G0gVTOcl+Cp8pEAI+WaNsWL0l7NMGA8='; worker-src 'self'; connect-src https://antrenman-yedek-6dd12-default-rtdb.europe-west1.firebasedatabase.app; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-v8F1ECa4ghbDNQ2ukjbqrSH2n2JwQmSn/GMF/73ruAM='; worker-src 'self'; connect-src https://antrenman-yedek-6dd12-default-rtdb.europe-west1.firebasedatabase.app; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1A1427">
@@ -69,6 +69,7 @@ fieldset{border:0;padding:0;margin:24px 0 0;min-width:0}
 .tick .ic{width:20px;height:20px;stroke-width:2.25}
 .tick[aria-pressed=true]{background:var(--ok);color:var(--okink)}
 .kapak[open]{padding-bottom:20px}.kapak summary .ic{margin-left:auto}.kapak .rehber{margin-top:4px}dialog .kapak{background:var(--deep)}
+.gizli{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 16px;margin:12px 0}.gizli .ic{flex:none;color:var(--mut)}
 .adim{margin:12px 0}.adim li{margin:8px 0}
 .rehber{list-style:none;padding:0;margin:16px 0 0}.rehber li{display:flex;gap:12px;margin:0}.rehber li+li{margin-top:16px}
 .im{width:40px;height:40px;flex:none;border-radius:8px;background:var(--up);color:var(--mor);display:grid;place-items:center}.im.ok{background:var(--ok);color:var(--okink);width:40px}
@@ -222,7 +223,7 @@ async function girisYap(){const e=$('#lerr'),v=norm($('#kod').value);if(!v){e.te
  await enter(p);await remember(raw,k,Date.now());await bekleAl();render(1)}
 /* ===================== ORTAK PARÇALAR ===================== */
 const ic=p=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>';
-const IC={liste:'M9 6H20M9 12H20M9 18H20M4.5 6V6.01M4.5 12V12.01M4.5 18V18.01',halter:'M4 9V15M7 6V18M17 6V18M20 9V15M7 12H17',ok:'M5 12.5L10 17.5L19 7',alt:'M6 9L12 15L18 9',sol:'M15 6L9 12L15 18',sag:'M9 6L15 12L9 18',bilgi:'M12 11V16M12 8V8.01M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3',sure:'M12 9V13L14.5 15M9 2H15M12 5A8 8 0 1 0 12 21A8 8 0 1 0 12 5'};
+const IC={kilit:'M7 11V8A5 5 0 0 1 17 8V11M5 11H19V20H5Z',liste:'M9 6H20M9 12H20M9 18H20M4.5 6V6.01M4.5 12V12.01M4.5 18V18.01',halter:'M4 9V15M7 6V18M17 6V18M20 9V15M7 12H17',ok:'M5 12.5L10 17.5L19 7',alt:'M6 9L12 15L18 9',sol:'M15 6L9 12L15 18',sag:'M9 6L15 12L9 18',bilgi:'M12 11V16M12 8V8.01M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3',sure:'M12 9V13L14.5 15M9 2H15M12 5A8 8 0 1 0 12 21A8 8 0 1 0 12 5'};
 /* n: toplam plaka sayısı, k: takılı olan */
 function halter(n,k){const w=Math.min(13,102/n-2),R=['#B794F0','#9B75DE','#805CC6','#6A4BA8'];let o='';
  for(let i=0;i<n;i++){const h=64-i*(34/Math.max(1,n-1)),y=(36-h/2).toFixed(1),r=(x,c,f)=>'<rect class="'+c+'" x="'+x.toFixed(1)+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="3" '+f+'/>',a=230+i*(w+2),b=110-w-i*(w+2),g='fill="none" stroke="#493C63"',f='fill="'+R[Math.floor(i*4/n)]+'"';
@@ -486,8 +487,8 @@ const kapak=(b,h)=>'<details class="kapak"><summary>'+b+ic(IC.alt)+'</summary>'+
 const ekle=()=>'<p class="small soft flat">Uygulama gibi açılır ve kayıtların daha iyi korunur. iPhone’da:</p><ol class="small adim">'+EKLE.map(s=>'<li>'+s+'</li>').join('')+'</ol><p class="small soft flat">Android’de siteyi Chrome’da aç, sağ üstteki üç noktaya bas, <b>Ana ekrana ekle</b>’yi seç.</p>';
 const rehber=()=>'<ol class="rehber">'+REHBER.map(r=>'<li><span class="im '+r[0]+'">'+ic(IC[r[0]])+'</span><span><b>'+r[1]+'</b><span class="small soft" style="display:block">'+r[2]+'</span></span></li>').join('')+'</ol>';
 function setup(){const ed=!!S.profile;F=F||(ed?{...S.profile,days:[...S.profile.days]}:{name:'',age:'',height:'',sex:'',days:[]});
- return '<h1>'+(ed?'Bilgilerin':'Programını hazırla')+'</h1><p class="soft">'+(ed?'Değiştir ve kaydet':'Birkaç bilgi ver, programın hazır olsun. '+(BULUT?'Bilgilerin şifrelenip otomatik yedeklenir, yalnızca kodunla açılır.':'Bilgiler yalnızca bu telefonda kalır.'))+'</p>'+(ed?'':kapak('Site nasıl kullanılır',rehber())+(evde()?'':kapak('Ana ekranına nasıl eklenir',ekle()+'<p class="small soft flat gap">Bunu formu doldurmadan önce yap.</p>'))+(BULUT&&bulut!=='hata'?'':(BULUT?'<div class="card"><h3>Yedeğine ulaşılamadı</h3><p class="small soft">Siteyi daha önce kullandıysan internetini kontrol edip tekrar dene, kayıtların geri gelir. İlk kez giriyorsan formu doldurabilirsin.</p><button class="wide" data-a="tekraral">Tekrar dene</button></div>':'')+'<button class="ghost wide" data-a="restore">Daha önce kullandım, yedeğimi yükle</button>')+'<h2>Bilgilerin</h2>')+
- '<label for="name">Adın</label><input id="name" data-i="name" maxlength="30" autocomplete="given-name" value="'+esc(F.name)+'">'+
+ return '<h1>'+(ed?'Bilgilerin':'Programını hazırla')+'</h1><p class="soft">'+(ed?'Değiştir ve kaydet':'Birkaç bilgi ver, programın hazır olsun.')+'</p>'+(ed?'':kapak('Site nasıl kullanılır',rehber())+(evde()?'':kapak('Ana ekranına nasıl eklenir',ekle()+'<p class="small soft flat gap">Bunu formu doldurmadan önce yap.</p>'))+(BULUT&&bulut!=='hata'?'':(BULUT?'<div class="card"><h3>Yedeğine ulaşılamadı</h3><p class="small soft">Siteyi daha önce kullandıysan internetini kontrol edip tekrar dene, kayıtların geri gelir. İlk kez giriyorsan formu doldurabilirsin.</p><button class="wide" data-a="tekraral">Tekrar dene</button></div>':'')+'<button class="ghost wide" data-a="restore">Daha önce kullandım, yedeğimi yükle</button>')+'<h2>Bilgilerin</h2>')+
+ '<p class="gizli small">'+ic(IC.kilit)+'<span>Buraya yazdıkların şifrelenir. Sen raporunu paylaşmadıkça, kodunu bilmeyen kimse göremez.</span></p><label for="name">Adın</label><input id="name" data-i="name" maxlength="30" autocomplete="given-name" value="'+esc(F.name)+'">'+
  '<div class="two'+(ed?'':' uc')+'"><div><label for="age">Yaşın</label><input id="age" data-i="age" inputmode="numeric" maxlength="2" placeholder="örn. 25" value="'+esc(F.age)+'"></div><div><label for="height">Boyun (cm)</label><input id="height" data-i="height" inputmode="numeric" maxlength="3" placeholder="örn. 170" value="'+esc(F.height)+'"></div>'+(ed?'':'<div><label for="w0">Kilon (kg)</label><input id="w0" data-i="w0" inputmode="decimal" maxlength="5" placeholder="örn. 70" value="'+esc(F.w0)+'"></div>')+'</div>'+
  '<fieldset><legend>Cinsiyetin</legend>'+chips('sex',[['f','Kadın'],['m','Erkek'],['x','Belirtmek istemiyorum']])+'</fieldset>'+
  '<fieldset><legend>Hangi 3 gün gideceksin?</legend>'+chips('days',DAYS.map((d,i)=>[i,d]))+'<p class="small soft gap">Aralarında birer gün boşluk olursa daha iyi dinlenirsin.</p></fieldset>'+
