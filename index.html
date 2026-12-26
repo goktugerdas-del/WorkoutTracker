@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FYAyiDvG5FByebHRM9w7SVgaJexlPMC0p5/3TK11Msc='; worker-src 'self'; connect-src https://antrenman-yedek-6dd12-default-rtdb.europe-west1.firebasedatabase.app; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qSCpY7X5T5K+G0gVTOcl+Cp8pEAI+WaNsWL0l7NMGA8='; worker-src 'self'; connect-src https://antrenman-yedek-6dd12-default-rtdb.europe-west1.firebasedatabase.app; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1A1427">
@@ -242,13 +242,14 @@ const BULUT='https://antrenman-yedek-6dd12-default-rtdb.europe-west1.firebasedat
 let BID='',bulut='',esP=null,esT=0;
 const bulutSon=()=>{try{return +localStorage.getItem(KEY+'-b-'+U.id)||0}catch(e){return 0}};
 const bulutCek=(m,g)=>{const a=new AbortController(),t=setTimeout(()=>a.abort(),8000);return fetch(BULUT+'/y/'+BID+'.json'+(g?'?print=silent':''),{method:m,body:g,signal:a.signal,cache:'no-store',credentials:'omit'}).then(r=>{if(!r.ok)throw r.status;return g?null:r.json()}).finally(()=>clearTimeout(t))};
-function birlestir(a,b){const n=(b.z||0)>(a.z||0)?b:a,o=n===a?b:a,ek=(x,y,f)=>{const k=new Set(x.map(f));return [...y.filter(q=>!k.has(f(q))),...x].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)};
+/* r: kaydın sıfırlandığı an. Sıfırlanan kayda eski cihazdaki kayıt karışmaz. */
+function birlestir(a,b){if((a.r||0)!==(b.r||0))return {...((a.r||0)>(b.r||0)?a:b)};const n=(b.z||0)>(a.z||0)?b:a,o=n===a?b:a,ek=(x,y,f)=>{const k=new Set(x.map(f));return [...y.filter(q=>!k.has(f(q))),...x].sort((p,q)=>p.d<q.d?-1:p.d>q.d?1:0)};
  return {...n,profile:n.profile||o.profile,sessions:ek(n.sessions,o.sessions,q=>q.key+q.d),weights:ek(n.weights,o.weights,q=>q.d)}}
 function esitle(){if(!BULUT||!U)return Promise.resolve();clearTimeout(esT);return esP=esP||(async()=>{const id=U.id,dk=DK,ayni=()=>U&&U.id===id;try{
   const g=await bulutCek('GET');let u=null;if(g&&typeof g.c==='string')try{const r=JSON.parse(await acKilit(dk,g.c));if(valid(r))u=r}catch(e){}
   if(!ayni())return;let fark=false;
-  if(u){const y=birlestir(S,u);fark=y.sessions.length!==S.sessions.length||y.weights.length!==S.weights.length||(!S.profile&&!!y.profile);
-   if(fark||(u.z||0)>(S.z||0)){if(!S.profile)F=null;S=Object.assign(blank(),y);save();if(!F&&!dlg.open&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName))render()}}
+  if(u){const y=birlestir(S,u);fark=(u.r||0)!==(S.r||0)||y.sessions.length!==S.sessions.length||y.weights.length!==S.weights.length||(!S.profile&&!!y.profile);
+   if(fark||(u.z||0)>(S.z||0)){if(!S.profile||!y.profile)F=null;S=Object.assign(blank(),y);save();if(!F&&!dlg.open&&!/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName))render()}}
   if((S.profile||S.raporlar)&&(!u||fark||(S.z||0)>(u.z||0))){const z=S.z||Date.now();await bulutCek('PUT',JSON.stringify({c:await kilitle(dk,JSON.stringify(S)),z}))}
   bulut='tamam';try{localStorage.setItem(KEY+'-b-'+id,Date.now())}catch(e){}
  }catch(e){if(ayni())bulut='hata'}finally{esP=null}})()}
@@ -490,7 +491,7 @@ function setup(){const ed=!!S.profile;F=F||(ed?{...S.profile,days:[...S.profile.
  '<div class="two'+(ed?'':' uc')+'"><div><label for="age">Yaşın</label><input id="age" data-i="age" inputmode="numeric" maxlength="2" placeholder="örn. 25" value="'+esc(F.age)+'"></div><div><label for="height">Boyun (cm)</label><input id="height" data-i="height" inputmode="numeric" maxlength="3" placeholder="örn. 170" value="'+esc(F.height)+'"></div>'+(ed?'':'<div><label for="w0">Kilon (kg)</label><input id="w0" data-i="w0" inputmode="decimal" maxlength="5" placeholder="örn. 70" value="'+esc(F.w0)+'"></div>')+'</div>'+
  '<fieldset><legend>Cinsiyetin</legend>'+chips('sex',[['f','Kadın'],['m','Erkek'],['x','Belirtmek istemiyorum']])+'</fieldset>'+
  '<fieldset><legend>Hangi 3 gün gideceksin?</legend>'+chips('days',DAYS.map((d,i)=>[i,d]))+'<p class="small soft gap">Aralarında birer gün boşluk olursa daha iyi dinlenirsin.</p></fieldset>'+
- '<p class="err" id="err" aria-live="polite"></p><button class="main" data-a="saveprofile">'+(ed?'Kaydet':'Programımı aç')+'</button>'+(ed?'<button class="ghost wide" data-a="cancel">Vazgeç</button>':'')}
+ '<p class="err" id="err" aria-live="polite"></p><button class="main" data-a="saveprofile">'+(ed?'Kaydet':'Programımı aç')+'</button>'+'<button class="ghost wide" data-a="'+(ed?'cancel">Vazgeç':'cik">Çıkış yap')+'</button>'}
 function saveProfile(){const e=$('#err'),a=num(F.age),h=num(F.height),w=num(F.w0);
  const m=!F.name.trim()?'Adını yaz.':a<13||a>90?'Yaşını 13 ile 90 arasında bir sayı olarak yaz.':h<120||h>220?'Boyunu santimetre olarak yaz.':!S.profile&&(w<30||w>250)?'Kilonu kontrol et.':!F.sex?'Cinsiyet seçeneklerinden birini seç.':F.days.length!==3?'Tam 3 gün seç.':'';
  if(m){e.textContent=m;const y=!F.name.trim()?'name':a<13||a>90?'age':h<120||h>220?'height':!S.profile&&(w<30||w>250)?'w0':'';if(y){const t=$('#'+y);t.classList.add('hata');t.focus()}return}
@@ -504,7 +505,7 @@ function today(){const p=S.profile,t=iso(),done=S.sessions.find(s=>s.d===t),lw=S
  if(PLAN&&!S.open&&!done&&p.days.includes(wd())&&next())S.open=next().key;
  const a=S.open&&all.find(x=>x.key===S.open)||null;
  if(a)return workout(a,gun,u);
- const o='<h1>Bugün</h1><p class="soft">'+gun+'</p>'+u+(S.sessions.length>1&&(!S.yedek||(dt(t)-dt(S.yedek))/864e5>=14)&&!(BULUT&&Date.now()-bulutSon()<14*864e5)?'<div class="card"><h3>Kayıtlarını yedekle</h3><p class="small soft">Telefonun değişse ya da site verileri silinse bile kaldığın yerden devam edersin. Dosyalar’a kaydetmen yeterli.</p><button class="wide" data-a="backup">Şimdi yedekle</button></div>':'');
+ const o='<div class="row"><h1>Bugün</h1><button class="ghost" data-a="cik">Çıkış yap</button></div><p class="soft">'+gun+'</p>'+u+(S.sessions.length>1&&(!S.yedek||(dt(t)-dt(S.yedek))/864e5>=14)&&!(BULUT&&Date.now()-bulutSon()<14*864e5)?'<div class="card"><h3>Kayıtlarını yedekle</h3><p class="small soft">Telefonun değişse ya da site verileri silinse bile kaldığın yerden devam edersin. Dosyalar’a kaydetmen yeterli.</p><button class="wide" data-a="backup">Şimdi yedekle</button></div>':'');
  if(!PLAN)return o+'<div class="card"><h3>Programın hazırlanıyor</h3><p class="soft flat">Bilgilerin kaydedildi. Programın eklenince burada görünecek.</p></div>';
  const n=next();
  if(!n)return o+'<div class="card">'+halter(6,6)+'<h3 style="margin-top:20px">Bu ay tamam</h3><p class="soft">'+all.length+' antrenmanın hepsini bitirdin. Yeni ayın planı eklenince burada görünecek.</p><button class="main" data-a="rapor">Ay sonu raporunu gör</button><p class="small soft flat gap">O zamana kadar Plan sekmesinden istediğin günü tekrar yapabilirsin.</p></div>';
@@ -589,7 +590,7 @@ function progress(){const ks=Object.keys(EX).filter(c=>EX[c].k),P=S.sessions.map
  (lt?'':'<h2>Vücut ağırlığın</h2><div class="card">'+ozet(W,' s')+chart(W,1,'Vücut ağırlığı')+(W.length>1?'<p class="small soft flat gap">Çizgi genel gidiş, noktalar tek tek ölçümler. Haftalık iniş çıkışlar çoğunlukla sudur.</p>':'')+'</div>'+bkiCard())+
  '<h2>Takvim</h2><div class="card">'+calendar()+'</div>'+
  (S.sessions.length?'<h2>Son antrenmanlar</h2><div class="card">'+(S.sessions.some(s=>HIS[s.his])?'<p class="small soft">Toplam: '+Object.keys(HIS).map(k=>S.sessions.filter(s=>s.his===k).length+' '+HIS[k].toLocaleLowerCase('tr-TR')).join(', ')+'</p>':'')+'<div class="liste">'+S.sessions.slice(-6).reverse().map(s=>'<div class="row"><span>'+esc(s.name)+'<br><span class="small soft">'+kisa(s.d)+(HIS[s.his]?', '+HIS[s.his].toLocaleLowerCase('tr-TR'):'')+'</span></span>'+(num(s.kcal)&&!lt?'<span class="small soft">~'+num(s.kcal)+' kcal</span>':'')+'</div>').join('')+'</div></div>':'')+
- (PLAN?'<button class="main" style="margin-top:24px" data-a="rapor">Raporumu gör ve paylaş</button>':'')+'<h2>Ayarlar</h2><div class="card"><button class="wide" data-a="rehber">Yardım: kullanım ve ana ekrana ekleme</button><button class="wide" data-a="edit">Bilgilerimi düzenle</button><button class="wide" data-a="backup">Kayıtlarımı yedekle</button><button class="ghost wide" data-a="restore">Yedekten geri yükle</button><button class="ghost wide" data-a="logout">Çıkış yap</button><p class="small soft flat gap">'+(BULUT?(bulutSon()?'Otomatik yedek açık. Son yedek: '+new Date(bulutSon()).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Otomatik yedek bekliyor, internet gelince gönderilecek.')+' ':'Kayıtlar yalnızca bu telefonda. ')+(BULUT?'':S.yedek?'Son yedek: '+kisa(S.yedek)+'.':'Henüz yedek almadın.')+'</p></div>'}
+ (PLAN?'<button class="main" style="margin-top:24px" data-a="rapor">Raporumu gör ve paylaş</button>':'')+'<h2>Ayarlar</h2><div class="card"><button class="wide" data-a="rehber">Yardım: kullanım ve ana ekrana ekleme</button><button class="wide" data-a="edit">Bilgilerimi düzenle</button><button class="wide" data-a="backup">Kayıtlarımı yedekle</button><button class="ghost wide" data-a="restore">Yedekten geri yükle</button><button class="ghost wide" data-a="cik">Çıkış yap</button><p class="small soft flat gap">'+(BULUT?(bulutSon()?'Otomatik yedek açık. Son yedek: '+new Date(bulutSon()).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.':'Otomatik yedek bekliyor, internet gelince gönderilecek.')+' ':'Kayıtlar yalnızca bu telefonda. ')+(BULUT?'':S.yedek?'Son yedek: '+kisa(S.yedek)+'.':'Henüz yedek almadın.')+'</p></div>'}
 
 /* ---------- Pencere, sayaç ---------- */
 function show(h){dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0}
@@ -603,7 +604,7 @@ function tickT(){if(!T)return;const r=Math.max(0,Math.ceil((T.end-Date.now())/10
 /* ---------- Çizim ve olaylar ---------- */
 function render(top){const y=scrollY,s=!U||U.admin||bekle||!S.profile||F;$('#nav').hidden=!!s;app.innerHTML=!U||(bekle&&!U.admin)?loginView():U.admin?yonetici():s?setup():tab==='bugun'?today():tab==='plan'?plan():progress();document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));boya();upd();scrollTo(0,top?0:y)}
 const A={
- login,logout:()=>{stop();save();unut();U=null;DK=SK=null;PLAN=null;all=[];S=blank();F=null;render(1)},
+ login,cik:()=>show('<h2>Çıkış yapılsın mı?</h2><p>Kayıtların silinmez. Tekrar girmek için kodunu yazman gerekir.</p><button class="main" data-a="logout">Çıkış yap</button><button class="ghost wide" data-a="hide">Vazgeç</button>'),logout:()=>{if(dlg.open)dlg.close();stop();save();unut();U=null;DK=SK=null;PLAN=null;all=[];S=blank();F=null;render(1)},
  tab:b=>{tab=b.dataset.v;render(1)},
  chip:b=>{const f=b.dataset.f,v=b.dataset.v;if(f==='days'){const n=+v,i=F.days.indexOf(n);if(i>=0)F.days.splice(i,1);else if(F.days.length<3)F.days.push(n);else{$('#err').textContent='En fazla 3 gün. Önce birini kaldır.';return}b.setAttribute('aria-pressed',F.days.includes(n))}else{F[f]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}$('#err').textContent=''},
  saveprofile:saveProfile,cancel:()=>{F=null;render(1)},edit:()=>{F={...S.profile,days:[...S.profile.days]};render(1)},
@@ -628,7 +629,7 @@ const A={
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});tamam();return}}catch(e){if(e.name==='AbortError')return}
   const u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000);tamam()},
  restore:()=>show('<h2>Yedekten geri yükle</h2><p>Yedekteki isim, bilgiler ve antrenmanlar gelir, kaldığın yerden devam edersin. Bu cihazda kayıt varsa yerine geçer.</p><label for="rf">Yedek dosyası</label><input id="rf" type="file" accept=".json,application/json"><p class="err" id="rerr" aria-live="polite"></p><button class="main" data-a="dorestore">Geri yükle</button><button class="ghost wide" data-a="hide">Vazgeç</button>'),
- dorestore:async()=>{const f=$('#rf').files[0];if(!f){$('#rerr').textContent='Önce dosyayı seç.';return}try{const r=JSON.parse(await acKilit(DK,JSON.parse(await f.text()).veri));if(!valid(r)||!r.profile||r.u!==U.id)throw 0;S=Object.assign(blank(),r);F=null;save();dlg.close();render(1)}catch(e){$('#rerr').textContent='Bu dosya bu koda ait geçerli bir yedek değil.'}}
+ dorestore:async()=>{const f=$('#rf').files[0];if(!f){$('#rerr').textContent='Önce dosyayı seç.';return}try{const r=JSON.parse(await acKilit(DK,JSON.parse(await f.text()).veri));if(!valid(r)||!r.profile||r.u!==U.id)throw 0;S=Object.assign(blank(),r,{r:Math.max(S.r||0,r.r||0)});F=null;save();dlg.close();render(1)}catch(e){$('#rerr').textContent='Bu dosya bu koda ait geçerli bir yedek değil.'}}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b);else if(e.target===dlg&&disari(e)&&basildi)dlg.close()});
 /* pencere yalnızca dışına basılıp dışında bırakılınca kapanır; modeli çevirirken kapanmaz */
