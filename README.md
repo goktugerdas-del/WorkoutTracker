@@ -1,8 +1,8 @@
-# Antrenmanim (Workout Tracker)
+# WorkoutTracker
 
 A single-page workout tracker I built for personal use. It shows the workout of the day, teaches each exercise with a 3D model you can rotate, and keeps track of sets, weights and progress. The interface is in Turkish.
 
-Live page: https://goktugerdas-del.github.io/antrenman/
+Live page: https://goktugerdas-del.github.io/WorkoutTracker/
 
 The page opens with a personal access code, so without one you will only see the login screen.
 
