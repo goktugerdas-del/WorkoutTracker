@@ -4,12 +4,13 @@ A single-page workout tracker I built for personal use. It shows the workout of 
 
 Live page: https://goktugerdas-del.github.io/WorkoutTracker/
 
-The page opens with a personal access code, so without one you will only see the login screen.
+The page is only for a few people I know, so without an account you will only see the login screen.
 
 ## Features
 
 - Daily workout list with sets, reps, weights and a rest timer
-- 16 exercises drawn in 3D with WebGL: rotate 360 degrees, switch between front, side, back and top views, or freeze the start and end positions
+- 78 exercises drawn in 3D with WebGL that you can rotate 360 degrees
+- Swipe an exercise to use an equivalent one for that day, mark it as not done with a reason, or add extra exercises
 - Barbell progress bar that gets a new plate for every finished exercise
 - Progress charts, workout calendar and a monthly report
 - Suggests a small weight increase when the last workouts went well
@@ -18,13 +19,11 @@ The page opens with a personal access code, so without one you will only see the
 
 ## Privacy and security
 
-- Workout programs are stored encrypted in the page (AES-GCM). The key is derived from the access code with PBKDF2, and the codes are not in this repo.
-- Workout records are encrypted on the device before they are saved or backed up.
-- A Content Security Policy allows only the page's own script and one backup address.
-
-## Usage
-
-Open the live page and enter your access code. On iPhone, open it in Safari and choose Share > Add to Home Screen.
+- There is no server. Workout records stay on the device and are encrypted with AES-GCM.
+- Workout programs are stored encrypted in the page. Codes and passwords are not in this repo.
+- Login is a username and password that only unlock the key saved on that device (PBKDF2).
+- Backup files and shared reports are encrypted too.
+- A Content Security Policy blocks every outside connection.
 
 ## Project layout
 

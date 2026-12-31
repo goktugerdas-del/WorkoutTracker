@@ -5,7 +5,7 @@ const KUTU = 'antrenmanim-1', SAYFA = self.registration.scope;
 const indir = async () => {
   const r = await fetch(SAYFA, { cache: 'no-cache' });
   if (!r.ok) throw new Error('sayfa ' + r.status);
-  await (await caches.open(KUTU)).put(SAYFA, r.clone());
+  try { await (await caches.open(KUTU)).put(SAYFA, r.clone()); } catch (e) {} // yer yoksa da sayfa açılsın
   return r;
 };
 self.addEventListener('install', e => e.waitUntil(indir().then(() => self.skipWaiting())));
