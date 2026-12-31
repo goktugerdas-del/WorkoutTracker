@@ -11,6 +11,7 @@ The page is only for a few people I know, so without an account you will only se
 - Daily workout list with sets, reps, weights and a rest timer
 - 78 exercises drawn in 3D with WebGL that you can rotate 360 degrees
 - Swipe an exercise to use an equivalent one for that day, mark it as not done with a reason, or add extra exercises
+- Build your own workout for the day, drag to reorder it, or go back to the main program
 - Barbell progress bar that gets a new plate for every finished exercise
 - Progress charts, workout calendar and a monthly report
 - Suggests a small weight increase when the last workouts went well
